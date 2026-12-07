@@ -1,6 +1,5 @@
 using System.Security.Claims;
 using KanbanBoard.Application.DTOs.Auth;
-using KanbanBoard.Application.Exceptions;
 using KanbanBoard.Application.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -21,41 +20,15 @@ public class AuthController : ControllerBase
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<ActionResult<AuthResponse>> Register(RegisterRequest request, CancellationToken ct)
     {
-        try
-        {
-            var response = await _auth.RegisterAsync(request, ct);
-            return StatusCode(StatusCodes.Status201Created, response);
-        }
-        catch (EmailAlreadyRegisteredException ex)
-        {
-            return Conflict(new ProblemDetails
-            {
-                Status = StatusCodes.Status409Conflict,
-                Title = "Correo duplicado",
-                Detail = ex.Message
-            });
-        }
+        var response = await _auth.RegisterAsync(request, ct);
+        return StatusCode(StatusCodes.Status201Created, response);
     }
 
     [HttpPost("login")]
     [ProducesResponseType(typeof(AuthResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    public async Task<ActionResult<AuthResponse>> Login(LoginRequest request, CancellationToken ct)
-    {
-        try
-        {
-            return Ok(await _auth.LoginAsync(request, ct));
-        }
-        catch (InvalidCredentialsException ex)
-        {
-            return Unauthorized(new ProblemDetails
-            {
-                Status = StatusCodes.Status401Unauthorized,
-                Title = "Credenciales inválidas",
-                Detail = ex.Message
-            });
-        }
-    }
+    public async Task<ActionResult<AuthResponse>> Login(LoginRequest request, CancellationToken ct) =>
+        Ok(await _auth.LoginAsync(request, ct));
 
     [Authorize]
     [HttpGet("me")]
