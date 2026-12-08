@@ -1,0 +1,1122 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hotel · Libro de Registro</title>
+  <style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: -apple-system, "Segoe UI", Arial, sans-serif;
+  background: #E7E1D3;
+  color: #1F2D2E;
+}
+
+.topbar {
+  background: #1F2D2E;
+  color: #F3EFE4;
+  padding: 20px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.topbar h1 {
+  font-family: Georgia, serif;
+  font-size: 22px;
+  margin: 0;
+  font-weight: normal;
+}
+.topbar p {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  color: #B9AF98;
+  text-transform: capitalize;
+}
+.resumen {
+  display: flex;
+  gap: 16px;
+  font-size: 13px;
+}
+.resumen span.dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  margin-right: 6px;
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  padding: 14px 28px 0;
+}
+.tab-btn {
+  background: transparent;
+  border: none;
+  padding: 10px 18px;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: #6B6656;
+  border-radius: 10px 10px 0 0;
+  cursor: pointer;
+  font-family: inherit;
+}
+.tab-btn.active {
+  background: #fff;
+  color: #1F2D2E;
+}
+.btn-nueva {
+  margin-left: auto;
+  margin-bottom: 8px;
+  background: #B4894F;
+  color: #fff;
+  border: none;
+  padding: 9px 16px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+}
+.btn-nueva:hover { opacity: .88; }
+
+main {
+  background: #fff;
+  padding: 28px;
+  border-top: 1px solid #E2DCCB;
+  min-height: 60vh;
+}
+
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+/* Habitaciones */
+.grid-habitaciones {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 18px;
+}
+.tarjeta-hab {
+  border-radius: 12px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border: 1px solid;
+  border-left-width: 5px;
+}
+.tarjeta-hab .encabezado {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+.tarjeta-hab .lado-der {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+.tarjeta-hab .numero {
+  font-family: Georgia, serif;
+  font-size: 24px;
+}
+.tarjeta-hab .tipo {
+  font-size: 12.5px;
+  color: #6B6656;
+}
+.tarjeta-hab .etiqueta {
+  font-size: 11.5px;
+  font-weight: 700;
+  background: #fff;
+  padding: 3px 9px;
+  border-radius: 20px;
+}
+.btn-editar-hab {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-size: 13px;
+  color: #8B8577;
+  padding: 2px 4px;
+  font-family: inherit;
+}
+.btn-editar-hab:hover { color: #1F2D2E; }
+.tarjeta-hab .info-reserva {
+  border-top: 1px dashed #C9C0AC;
+  padding-top: 8px;
+  font-size: 12.5px;
+  cursor: pointer;
+  background: none;
+  border-left: none;
+  border-right: none;
+  border-bottom: none;
+  text-align: left;
+  color: #3A362B;
+  font-family: inherit;
+}
+.tarjeta-hab .info-reserva .cliente { font-weight: 600; }
+.tarjeta-hab .info-reserva .fechas { color: #6B6656; }
+.btn-registrar {
+  background: #fff;
+  border-radius: 8px;
+  padding: 7px 10px;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+/* Calendario */
+.calendario-wrap {
+  display: flex;
+  gap: 28px;
+  flex-wrap: wrap;
+}
+.calendario-panel { flex: 2 1 420px; }
+.calendario-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.btn-cal-nav {
+  background: #F3EFE4;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  font-family: inherit;
+}
+.cal-titulo {
+  font-family: Georgia, serif;
+  font-size: 19px;
+  text-transform: capitalize;
+}
+.cal-dow {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  margin-bottom: 6px;
+}
+.cal-dow span {
+  text-align: center;
+  font-size: 11.5px;
+  color: #8B8577;
+  font-weight: 700;
+}
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+}
+.cal-dia {
+  aspect-ratio: 1;
+  background: #F8F5EC;
+  border: 1px solid #E2DCCB;
+  border-radius: 8px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+}
+.cal-dia:hover { background: #F1EBD9; }
+.cal-dia.hoy { border: 2px solid #B4894F; }
+.cal-dia.seleccionado { background: #1F2D2E; }
+.cal-dia .num { font-size: 12.5px; font-weight: 600; }
+.cal-dia.seleccionado .num { color: #fff; }
+.cal-dia .cuenta { font-size: 10px; font-weight: 700; color: #B4894F; }
+.cal-dia.seleccionado .cuenta { color: #F3EFE4; }
+.cal-hueco { visibility: hidden; }
+
+.cal-detalle {
+  flex: 1 1 260px;
+  background: #F8F5EC;
+  border-radius: 12px;
+  padding: 18px;
+  align-self: flex-start;
+}
+.cal-detalle-titulo {
+  font-weight: 700;
+  margin-bottom: 10px;
+  font-size: 14px;
+  text-transform: capitalize;
+}
+.cal-item {
+  text-align: left;
+  background: #fff;
+  border: 1px solid #E2DCCB;
+  border-radius: 8px;
+  padding: 10px;
+  width: 100%;
+  cursor: pointer;
+  font-family: inherit;
+  margin-bottom: 8px;
+  display: block;
+}
+.cal-item .titulo { font-size: 13px; font-weight: 700; }
+.cal-item .sub { font-size: 11.5px; color: #8B8577; }
+.cal-vacio { font-size: 13px; color: #8B8577; }
+
+/* Tabla */
+.tabla-reservas {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.tabla-reservas th {
+  text-align: left;
+  color: #8B8577;
+  padding: 8px 10px;
+  border-bottom: 2px solid #E2DCCB;
+}
+.tabla-reservas td {
+  padding: 9px 10px;
+  border-bottom: 1px solid #EFEBDE;
+}
+.tabla-reservas tr { cursor: pointer; }
+.tabla-reservas tr:hover td { background: #F8F5EC; }
+.vacio {
+  text-align: center;
+  color: #8B8577;
+  padding: 40px;
+}
+
+/* Modal */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(31,45,46,0.55);
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+  padding: 16px;
+}
+.modal-overlay.active { display: flex; }
+.modal {
+  background: #fff;
+  border-radius: 14px;
+  padding: 26px;
+  width: 520px;
+  max-width: 100%;
+  max-height: 88vh;
+  overflow-y: auto;
+}
+.modal.chico { width: 380px; }
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+}
+.modal-header h2 {
+  font-family: Georgia, serif;
+  font-size: 20px;
+  margin: 0;
+  font-weight: normal;
+}
+.btn-cerrar {
+  background: transparent;
+  border: none;
+  font-size: 22px;
+  cursor: pointer;
+  color: #1F2D2E;
+  line-height: 1;
+}
+.modal label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #6B6656;
+  margin-bottom: 4px;
+  display: block;
+}
+.modal input, .modal select {
+  width: 100%;
+  padding: 9px 11px;
+  border: 1px solid #DAD3BE;
+  border-radius: 7px;
+  font-size: 13.5px;
+  font-family: inherit;
+  margin-bottom: 14px;
+  background: #fff;
+}
+.modal input:focus, .modal select:focus {
+  outline: 2px solid #B4894F;
+  outline-offset: 1px;
+}
+.fila-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.fila-auto {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.fila-auto input[type="text"] { margin-bottom: 0; flex: 1; }
+.check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13.5px;
+  font-weight: normal;
+  white-space: nowrap;
+}
+.check input { width: auto; margin: 0; }
+
+.modal-botones {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.btn-primario {
+  flex: 1;
+  background: #1F2D2E;
+  color: #fff;
+  border: none;
+  padding: 11px 0;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  font-family: inherit;
+}
+.btn-eliminar {
+  background: #F6E7E3;
+  color: #A6412D;
+  border: none;
+  padding: 11px 16px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.toast {
+  display: none;
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #1F2D2E;
+  color: #F3EFE4;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-size: 13.5px;
+  box-shadow: 0 6px 20px rgba(0,0,0,.2);
+  z-index: 100;
+  max-width: 90vw;
+  text-align: center;
+}
+.toast.error { background: #A6412D; }
+
+.pagado { color: #3F7D5C; font-weight: 600; }
+.pendiente { color: #A6412D; font-weight: 600; }
+
+@media (max-width: 560px) {
+  .fila-2 { grid-template-columns: 1fr; }
+  .topbar, .tabs, main { padding-left: 16px; padding-right: 16px; }
+}
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div>
+      <h1>Hotel · Libro de Registro</h1>
+      <p id="fecha-hoy"></p>
+    </div>
+    <div class="resumen" id="resumen"></div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="habitaciones">Habitaciones</button>
+    <button class="tab-btn" data-tab="calendario">Calendario</button>
+    <button class="tab-btn" data-tab="reservas">Reservas</button>
+    <button class="btn-nueva" id="btn-nueva">+ Nueva reserva</button>
+  </nav>
+
+  <main>
+    <section id="tab-habitaciones" class="tab-content active">
+      <div class="grid-habitaciones" id="grid-habitaciones"></div>
+    </section>
+
+    <section id="tab-calendario" class="tab-content">
+      <div class="calendario-wrap">
+        <div class="calendario-panel">
+          <div class="calendario-nav">
+            <button type="button" id="cal-prev" class="btn-cal-nav">←</button>
+            <div id="cal-titulo" class="cal-titulo"></div>
+            <button type="button" id="cal-next" class="btn-cal-nav">→</button>
+          </div>
+          <div class="cal-dow" id="cal-dow"></div>
+          <div class="cal-grid" id="cal-grid"></div>
+        </div>
+        <div class="cal-detalle">
+          <div id="cal-detalle-titulo" class="cal-detalle-titulo">Selecciona un día</div>
+          <div id="cal-detalle-lista"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-reservas" class="tab-content">
+      <table class="tabla-reservas">
+        <thead>
+          <tr>
+            <th>Hab.</th><th>Cliente</th><th>Teléfono</th><th>Ciudad</th>
+            <th>Auto / Placa</th><th>Fechas</th><th>Pago</th><th>Estado</th>
+          </tr>
+        </thead>
+        <tbody id="cuerpo-reservas"></tbody>
+      </table>
+      <p id="msg-vacio" class="vacio" style="display:none">Aún no hay reservas registradas.</p>
+    </section>
+  </main>
+
+  <!-- Modal reserva -->
+  <div class="modal-overlay" id="modal-overlay">
+    <form class="modal" id="form-reserva">
+      <div class="modal-header">
+        <h2 id="modal-titulo">Nueva reserva</h2>
+        <button type="button" id="btn-cerrar" class="btn-cerrar">×</button>
+      </div>
+
+      <input type="hidden" id="f-id" />
+
+      <div class="fila-2">
+        <div>
+          <label>Habitación</label>
+          <select id="f-habitacion"></select>
+        </div>
+        <div>
+          <label>Estado</label>
+          <select id="f-estado">
+            <option value="reservada">Reservada</option>
+            <option value="en_uso">En uso</option>
+            <option value="finalizada">Finalizada</option>
+            <option value="cancelada">Cancelada</option>
+          </select>
+        </div>
+      </div>
+
+      <label>Nombre del cliente</label>
+      <input type="text" id="f-nombre" placeholder="Nombre completo" required />
+
+      <div class="fila-2">
+        <div>
+          <label>Teléfono</label>
+          <input type="text" id="f-telefono" placeholder="10 dígitos" required />
+        </div>
+        <div>
+          <label>Ciudad</label>
+          <input type="text" id="f-ciudad" placeholder="Ciudad de origen" />
+        </div>
+      </div>
+
+      <div class="fila-2">
+        <div>
+          <label>Entrada</label>
+          <input type="date" id="f-entrada" required />
+        </div>
+        <div>
+          <label>Salida</label>
+          <input type="date" id="f-salida" required />
+        </div>
+      </div>
+
+      <div class="fila-auto">
+        <label class="check">
+          <input type="checkbox" id="f-tiene-auto" />
+          Trae auto
+        </label>
+        <input type="text" id="f-placa" placeholder="Placa" disabled />
+      </div>
+
+      <div class="fila-2">
+        <div>
+          <label>Pago</label>
+          <select id="f-pagado">
+            <option value="0">Pendiente</option>
+            <option value="1">Pagado</option>
+          </select>
+        </div>
+        <div>
+          <label>Método</label>
+          <select id="f-metodo">
+            <option value="efectivo">Efectivo</option>
+            <option value="transferencia">Transferencia</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="modal-botones">
+        <button type="submit" class="btn-primario">Guardar</button>
+        <button type="button" id="btn-eliminar" class="btn-eliminar" style="display:none">Eliminar</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Modal editar habitación -->
+  <div class="modal-overlay" id="modal-hab-overlay">
+    <form class="modal chico" id="form-hab">
+      <div class="modal-header">
+        <h2 id="hab-titulo">Editar habitación</h2>
+        <button type="button" id="btn-cerrar-hab" class="btn-cerrar">×</button>
+      </div>
+      <input type="hidden" id="h-numero" />
+      <label>Tipo</label>
+      <select id="h-tipo"></select>
+      <label>Precio por noche ($)</label>
+      <input type="number" id="h-precio" min="0" step="50" required />
+      <div class="modal-botones">
+        <button type="submit" class="btn-primario">Guardar</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+// ---------- Datos base ----------
+function rango(desde, hasta, tipo, precio) {
+  const out = [];
+  for (let n = desde; n <= hasta; n++) out.push({ numero: String(n), tipo, precio });
+  return out;
+}
+
+// La habitación 18 se omite a propósito.
+const HABITACIONES_DEFAULT = [
+  ...rango(1, 5, "Doble", 1800),
+  ...rango(6, 8, "Queen", 1700),
+  ...rango(9, 11, "Doble", 1800),
+  ...rango(12, 17, "Sencilla", 1600),
+  ...rango(19, 19, "Doble", 1800),
+  ...rango(20, 21, "Sencilla", 1600),
+];
+
+const TIPOS_HABITACION = ["Sencilla", "Doble", "Queen", "Familiar"];
+
+// Sube este número cuando cambies HABITACIONES_DEFAULT en el código
+// para que se reemplace lo que quedó guardado en el navegador.
+const VERSION_HABITACIONES = 2;
+
+const ESTADOS_HABITACION = {
+  disponible: { label: "Disponible", color: "#3F7D5C", bg: "#E9F2EC" },
+  reservada:  { label: "Reservada",  color: "#B5842B", bg: "#F7F0E1" },
+  en_uso:     { label: "En uso",     color: "#A6412D", bg: "#F6E7E3" },
+};
+
+const ESTADOS_RESERVA = {
+  reservada:  { label: "Reservada",  color: "#B5842B" },
+  en_uso:     { label: "En uso",     color: "#A6412D" },
+  finalizada: { label: "Finalizada", color: "#6B6656" },
+  cancelada:  { label: "Cancelada",  color: "#8B8577" },
+};
+
+// ---------- Almacenamiento (localStorage) ----------
+function guardarHabitaciones(lista) {
+  localStorage.setItem("hotel_habitaciones", JSON.stringify(lista));
+  localStorage.setItem("hotel_habitaciones_version", String(VERSION_HABITACIONES));
+}
+function cargarHabitaciones() {
+  try {
+    const guardado = JSON.parse(localStorage.getItem("hotel_habitaciones"));
+    const version = Number(localStorage.getItem("hotel_habitaciones_version"));
+    if (Array.isArray(guardado) && guardado.length && version === VERSION_HABITACIONES) {
+      return guardado;
+    }
+  } catch (e) { /* se usan los valores por defecto */ }
+  const copia = HABITACIONES_DEFAULT.map(h => ({ ...h }));
+  guardarHabitaciones(copia);
+  return copia;
+}
+function cargarReservas() {
+  try {
+    const guardado = localStorage.getItem("hotel_reservas");
+    return guardado ? JSON.parse(guardado) : [];
+  } catch (e) { return []; }
+}
+function guardarReservas(lista) {
+  localStorage.setItem("hotel_reservas", JSON.stringify(lista));
+}
+
+let habitaciones = cargarHabitaciones();
+let reservas = cargarReservas();
+
+// ---------- Utilidades de fecha (hora local, no UTC) ----------
+function fechaAStr(d) {
+  const mm = String(d.getMonth() + 1).padStart(2, "0");
+  const dd = String(d.getDate()).padStart(2, "0");
+  return `${d.getFullYear()}-${mm}-${dd}`;
+}
+function hoyStr() { return fechaAStr(new Date()); }
+function sumarDias(str, n) {
+  const d = new Date(str + "T00:00:00");
+  d.setDate(d.getDate() + n);
+  return fechaAStr(d);
+}
+function formatoFecha(f) {
+  return new Date(f + "T00:00:00").toLocaleDateString("es-MX", { day: "2-digit", month: "short" });
+}
+function generarId() { return Math.random().toString(36).slice(2, 10); }
+
+function reservaActiva(r) {
+  return r.estado === "reservada" || r.estado === "en_uso";
+}
+
+function estadoDeHabitacion(numero) {
+  const hoy = hoyStr();
+  const enUso = reservas.find(r => r.habitacion === numero && r.estado === "en_uso");
+  if (enUso) return "en_uso";
+  const proxima = reservas.find(r => r.habitacion === numero && r.estado === "reservada" && r.salida >= hoy);
+  if (proxima) return "reservada";
+  return "disponible";
+}
+
+function mostrarToast(msg, esError = false, ms = 2200) {
+  const toast = document.getElementById("toast");
+  toast.textContent = msg;
+  toast.classList.toggle("error", esError);
+  toast.style.display = "block";
+  clearTimeout(mostrarToast._t);
+  mostrarToast._t = setTimeout(() => { toast.style.display = "none"; }, ms);
+}
+
+function escapeHtml(str) {
+  const d = document.createElement("div");
+  d.textContent = str ?? "";
+  return d.innerHTML;
+}
+
+// ---------- Render: encabezado ----------
+function renderEncabezado() {
+  document.getElementById("fecha-hoy").textContent = new Date()
+    .toLocaleDateString("es-MX", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+
+  const conteo = { disponible: 0, reservada: 0, en_uso: 0 };
+  habitaciones.forEach(h => conteo[estadoDeHabitacion(h.numero)]++);
+
+  const resumen = document.getElementById("resumen");
+  resumen.innerHTML = Object.entries(ESTADOS_HABITACION).map(([k, v]) => `
+    <div><span class="dot" style="background:${v.color}"></span>${v.label}: <strong>${conteo[k]}</strong></div>
+  `).join("");
+}
+
+// ---------- Render: habitaciones ----------
+function renderHabitaciones() {
+  const grid = document.getElementById("grid-habitaciones");
+  const hoy = hoyStr();
+
+  grid.innerHTML = habitaciones.map(h => {
+    const estado = estadoDeHabitacion(h.numero);
+    const meta = ESTADOS_HABITACION[estado];
+    const reservaActual = reservas.find(r =>
+      r.habitacion === h.numero &&
+      reservaActiva(r) &&
+      r.salida >= hoy
+    );
+
+    const cuerpo = reservaActual
+      ? `<button type="button" class="info-reserva" data-abrir="${reservaActual.id}">
+           <div class="cliente">${escapeHtml(reservaActual.cliente)}</div>
+           <div class="fechas">${formatoFecha(reservaActual.entrada)} → ${formatoFecha(reservaActual.salida)}</div>
+         </button>`
+      : `<button type="button" class="btn-registrar" style="color:${meta.color}; border:1px dashed ${meta.color}88"
+                data-registrar="${h.numero}">+ Registrar huésped</button>`;
+
+    return `
+      <div class="tarjeta-hab" style="background:${meta.bg}; border-color:${meta.color}33; border-left-color:${meta.color}">
+        <div class="encabezado">
+          <div>
+            <div class="numero">${h.numero}</div>
+            <div class="tipo">${escapeHtml(h.tipo)} · $${h.precio.toLocaleString("es-MX")} por noche</div>
+          </div>
+          <div class="lado-der">
+            <span class="etiqueta" style="color:${meta.color}">${meta.label}</span>
+            <button type="button" class="btn-editar-hab" data-editar-hab="${h.numero}" title="Editar tipo y precio">✎ Editar</button>
+          </div>
+        </div>
+        ${cuerpo}
+      </div>`;
+  }).join("");
+
+  grid.querySelectorAll("[data-abrir]").forEach(btn => {
+    btn.addEventListener("click", () => abrirModal("editar", btn.dataset.abrir));
+  });
+  grid.querySelectorAll("[data-registrar]").forEach(btn => {
+    btn.addEventListener("click", () => abrirModal("nueva", null, btn.dataset.registrar));
+  });
+  grid.querySelectorAll("[data-editar-hab]").forEach(btn => {
+    btn.addEventListener("click", () => abrirModalHab(btn.dataset.editarHab));
+  });
+}
+
+// ---------- Render: tabla de reservas ----------
+function renderTabla() {
+  const cuerpo = document.getElementById("cuerpo-reservas");
+  const msgVacio = document.getElementById("msg-vacio");
+  const ordenadas = [...reservas].sort((a, b) => b.entrada.localeCompare(a.entrada));
+
+  if (ordenadas.length === 0) {
+    cuerpo.innerHTML = "";
+    msgVacio.style.display = "block";
+    return;
+  }
+  msgVacio.style.display = "none";
+
+  cuerpo.innerHTML = ordenadas.map(r => {
+    const meta = ESTADOS_RESERVA[r.estado] || { label: r.estado, color: "#8B8577" };
+    const pago = r.pagado
+      ? `<span class="pagado">Pagado</span>`
+      : `<span class="pendiente">Pendiente</span>`;
+    const metodo = r.metodo === "transferencia" ? "Transferencia" : "Efectivo";
+    const auto = r.tieneAuto ? (r.placa ? escapeHtml(r.placa) : "sí, sin placa") : "—";
+
+    return `
+      <tr data-fila="${r.id}">
+        <td><strong>${escapeHtml(r.habitacion)}</strong></td>
+        <td>${escapeHtml(r.cliente)}</td>
+        <td>${escapeHtml(r.telefono)}</td>
+        <td>${escapeHtml(r.ciudad || "")}</td>
+        <td>${auto}</td>
+        <td>${formatoFecha(r.entrada)} → ${formatoFecha(r.salida)}</td>
+        <td>${pago} · ${metodo}</td>
+        <td><span style="color:${meta.color}; font-weight:700">${meta.label}</span></td>
+      </tr>`;
+  }).join("");
+
+  cuerpo.querySelectorAll("tr").forEach(tr => {
+    tr.addEventListener("click", () => abrirModal("editar", tr.dataset.fila));
+  });
+}
+
+function renderTodo() {
+  renderEncabezado();
+  renderHabitaciones();
+  renderTabla();
+  renderCalendario();
+  renderDetalleDia();
+}
+
+// ---------- Calendario ----------
+const MESES = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+const DIAS_SEMANA = ["L","M","M","J","V","S","D"];
+
+const hoyBase = new Date();
+let calAnio = hoyBase.getFullYear();
+let calMes = hoyBase.getMonth(); // 0-11
+let diaSeleccionado = null;
+
+function diaComoStr(anio, mes, dia) {
+  return `${anio}-${String(mes + 1).padStart(2, "0")}-${String(dia).padStart(2, "0")}`;
+}
+
+// El día de salida NO cuenta como ocupado (la habitación se libera ese día).
+// Una reserva de un solo día (entrada = salida) sí cuenta ese día.
+function reservasEnDia(fechaStr) {
+  return reservas.filter(r =>
+    reservaActiva(r) &&
+    r.entrada <= fechaStr &&
+    (fechaStr < r.salida || r.entrada === r.salida && fechaStr === r.entrada)
+  );
+}
+
+function renderCalendarioDow() {
+  document.getElementById("cal-dow").innerHTML = DIAS_SEMANA.map(d => `<span>${d}</span>`).join("");
+}
+
+function renderCalendario() {
+  document.getElementById("cal-titulo").textContent = `${MESES[calMes]} ${calAnio}`;
+
+  const primerDia = new Date(calAnio, calMes, 1);
+  const offset = (primerDia.getDay() + 6) % 7; // lunes = 0
+  const diasEnMes = new Date(calAnio, calMes + 1, 0).getDate();
+  const hoy = hoyStr();
+
+  let html = "";
+  for (let i = 0; i < offset; i++) html += `<div class="cal-hueco"></div>`;
+
+  for (let d = 1; d <= diasEnMes; d++) {
+    const fechaStr = diaComoStr(calAnio, calMes, d);
+    const cuenta = reservasEnDia(fechaStr).length;
+    const clases = ["cal-dia"];
+    if (fechaStr === hoy) clases.push("hoy");
+    if (fechaStr === diaSeleccionado) clases.push("seleccionado");
+
+    html += `
+      <button type="button" class="${clases.join(" ")}" data-dia="${fechaStr}">
+        <span class="num">${d}</span>
+        ${cuenta > 0 ? `<span class="cuenta">${cuenta} res.</span>` : ""}
+      </button>`;
+  }
+
+  document.getElementById("cal-grid").innerHTML = html;
+
+  document.querySelectorAll("[data-dia]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      diaSeleccionado = btn.dataset.dia;
+      renderCalendario();
+      renderDetalleDia();
+    });
+  });
+}
+
+function renderDetalleDia() {
+  const titulo = document.getElementById("cal-detalle-titulo");
+  const lista = document.getElementById("cal-detalle-lista");
+
+  if (!diaSeleccionado) {
+    titulo.textContent = "Selecciona un día";
+    lista.innerHTML = "";
+    return;
+  }
+
+  titulo.textContent = new Date(diaSeleccionado + "T00:00:00")
+    .toLocaleDateString("es-MX", { day: "numeric", month: "long" });
+
+  const lst = reservasEnDia(diaSeleccionado);
+  if (lst.length === 0) {
+    lista.innerHTML = `<div class="cal-vacio">Sin reservas ese día.</div>`;
+    return;
+  }
+
+  lista.innerHTML = lst.map(r => {
+    const meta = ESTADOS_RESERVA[r.estado] || { label: r.estado };
+    return `
+      <button type="button" class="cal-item" data-abrir-cal="${r.id}">
+        <div class="titulo">Hab. ${escapeHtml(r.habitacion)} — ${escapeHtml(r.cliente)}</div>
+        <div class="sub">${formatoFecha(r.entrada)} → ${formatoFecha(r.salida)} · ${meta.label}</div>
+      </button>`;
+  }).join("");
+
+  lista.querySelectorAll("[data-abrir-cal]").forEach(btn => {
+    btn.addEventListener("click", () => abrirModal("editar", btn.dataset.abrirCal));
+  });
+}
+
+document.getElementById("cal-prev").addEventListener("click", () => {
+  calMes--; if (calMes < 0) { calMes = 11; calAnio--; }
+  renderCalendario();
+});
+document.getElementById("cal-next").addEventListener("click", () => {
+  calMes++; if (calMes > 11) { calMes = 0; calAnio++; }
+  renderCalendario();
+});
+
+// ---------- Pestañas ----------
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".tab-content").forEach(c => c.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+  });
+});
+
+// ---------- Modal de reserva ----------
+const overlay = document.getElementById("modal-overlay");
+const form = document.getElementById("form-reserva");
+const selectHabitacion = document.getElementById("f-habitacion");
+const inputEntrada = document.getElementById("f-entrada");
+const inputSalida = document.getElementById("f-salida");
+
+function poblarSelectHabitacion() {
+  selectHabitacion.innerHTML = habitaciones.map(h =>
+    `<option value="${h.numero}">${h.numero} · ${escapeHtml(h.tipo)} · $${h.precio.toLocaleString("es-MX")}</option>`
+  ).join("");
+}
+poblarSelectHabitacion();
+
+document.getElementById("f-tiene-auto").addEventListener("change", (e) => {
+  document.getElementById("f-placa").disabled = !e.target.checked;
+});
+
+// Mantiene la salida siempre después de la entrada
+inputEntrada.addEventListener("change", () => {
+  if (!inputEntrada.value) return;
+  inputSalida.min = sumarDias(inputEntrada.value, 1);
+  if (!inputSalida.value || inputSalida.value <= inputEntrada.value) {
+    inputSalida.value = sumarDias(inputEntrada.value, 1);
+  }
+});
+
+function abrirModal(modo, id, habitacionPreset) {
+  form.reset();
+  poblarSelectHabitacion();
+  document.getElementById("f-placa").disabled = true;
+  document.getElementById("btn-eliminar").style.display = "none";
+  document.getElementById("f-id").value = "";
+
+  if (modo === "editar") {
+    const r = reservas.find(x => x.id === id);
+    if (!r) return;
+
+    // Si la reserva es de una habitación que ya no existe en la lista, se conserva visible
+    if (!habitaciones.some(h => h.numero === r.habitacion)) {
+      const op = document.createElement("option");
+      op.value = r.habitacion;
+      op.textContent = `${r.habitacion} · (ya no existe)`;
+      selectHabitacion.appendChild(op);
+    }
+
+    document.getElementById("modal-titulo").textContent = "Editar reserva";
+    document.getElementById("f-id").value = r.id;
+    selectHabitacion.value = r.habitacion;
+    document.getElementById("f-estado").value = r.estado;
+    document.getElementById("f-nombre").value = r.cliente;
+    document.getElementById("f-telefono").value = r.telefono;
+    document.getElementById("f-ciudad").value = r.ciudad || "";
+    inputEntrada.value = r.entrada;
+    inputSalida.value = r.salida;
+    inputSalida.min = sumarDias(r.entrada, 1);
+    document.getElementById("f-tiene-auto").checked = r.tieneAuto;
+    document.getElementById("f-placa").disabled = !r.tieneAuto;
+    document.getElementById("f-placa").value = r.placa || "";
+    document.getElementById("f-pagado").value = r.pagado ? "1" : "0";
+    document.getElementById("f-metodo").value = r.metodo;
+    document.getElementById("btn-eliminar").style.display = "inline-block";
+  } else {
+    document.getElementById("modal-titulo").textContent = "Nueva reserva";
+    selectHabitacion.value = habitacionPreset || habitaciones[0].numero;
+    document.getElementById("f-estado").value = "reservada";
+    inputEntrada.value = hoyStr();
+    inputSalida.value = sumarDias(hoyStr(), 1);
+    inputSalida.min = sumarDias(hoyStr(), 1);
+    document.getElementById("f-pagado").value = "0";
+    document.getElementById("f-metodo").value = "efectivo";
+  }
+
+  overlay.classList.add("active");
+}
+
+function cerrarModal() { overlay.classList.remove("active"); }
+
+document.getElementById("btn-nueva").addEventListener("click", () => abrirModal("nueva"));
+document.getElementById("btn-cerrar").addEventListener("click", cerrarModal);
+overlay.addEventListener("click", (e) => { if (e.target === overlay) cerrarModal(); });
+
+form.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const id = document.getElementById("f-id").value;
+
+  const datos = {
+    id: id || generarId(),
+    habitacion: selectHabitacion.value,
+    estado: document.getElementById("f-estado").value,
+    cliente: document.getElementById("f-nombre").value.trim(),
+    telefono: document.getElementById("f-telefono").value.trim(),
+    ciudad: document.getElementById("f-ciudad").value.trim(),
+    entrada: inputEntrada.value,
+    salida: inputSalida.value,
+    tieneAuto: document.getElementById("f-tiene-auto").checked,
+    placa: document.getElementById("f-placa").value.trim(),
+    pagado: document.getElementById("f-pagado").value === "1",
+    metodo: document.getElementById("f-metodo").value,
+  };
+
+  if (!datos.cliente || !datos.telefono) return;
+
+  // Validación: la salida debe ser posterior a la entrada
+  if (!datos.entrada || !datos.salida || datos.salida <= datos.entrada) {
+    mostrarToast("La fecha de salida debe ser posterior a la de entrada", true, 3200);
+    return;
+  }
+
+  // Validación: la habitación no puede estar ocupada en esas fechas
+  if (reservaActiva(datos)) {
+    const choque = reservas.find(r =>
+      r.id !== datos.id &&
+      r.habitacion === datos.habitacion &&
+      reservaActiva(r) &&
+      datos.entrada < r.salida &&
+      r.entrada < datos.salida
+    );
+    if (choque) {
+      mostrarToast(
+        `Hab. ${datos.habitacion} ya está ocupada: ${choque.cliente} (${formatoFecha(choque.entrada)} → ${formatoFecha(choque.salida)})`,
+        true, 4500
+      );
+      return;
+    }
+  }
+
+  if (id) {
+    reservas = reservas.map(r => r.id === id ? datos : r);
+    mostrarToast("Reserva actualizada");
+  } else {
+    reservas.push(datos);
+    mostrarToast("Reserva creada");
+  }
+  guardarReservas(reservas);
+  cerrarModal();
+  renderTodo();
+});
+
+document.getElementById("btn-eliminar").addEventListener("click", () => {
+  const id = document.getElementById("f-id").value;
+  if (!id) return;
+  reservas = reservas.filter(r => r.id !== id);
+  guardarReservas(reservas);
+  cerrarModal();
+  renderTodo();
+  mostrarToast("Reserva eliminada");
+});
+
+// ---------- Modal de edición de habitación (tipo y precio) ----------
+const overlayHab = document.getElementById("modal-hab-overlay");
+const formHab = document.getElementById("form-hab");
+const selectTipo = document.getElementById("h-tipo");
+
+function abrirModalHab(numero) {
+  const h = habitaciones.find(x => x.numero === numero);
+  if (!h) return;
+
+  const tipos = TIPOS_HABITACION.includes(h.tipo) ? TIPOS_HABITACION : [...TIPOS_HABITACION, h.tipo];
+  selectTipo.innerHTML = tipos.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join("");
+
+  document.getElementById("hab-titulo").textContent = `Habitación ${h.numero}`;
+  document.getElementById("h-numero").value = h.numero;
+  selectTipo.value = h.tipo;
+  document.getElementById("h-precio").value = h.precio;
+  overlayHab.classList.add("active");
+}
+
+function cerrarModalHab() { overlayHab.classList.remove("active"); }
+document.getElementById("btn-cerrar-hab").addEventListener("click", cerrarModalHab);
+overlayHab.addEventListener("click", (e) => { if (e.target === overlayHab) cerrarModalHab(); });
+
+formHab.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const numero = document.getElementById("h-numero").value;
+  const precio = Number(document.getElementById("h-precio").value);
+  if (!Number.isFinite(precio) || precio < 0) return;
+
+  habitaciones = habitaciones.map(h =>
+    h.numero === numero ? { ...h, tipo: selectTipo.value, precio } : h
+  );
+  guardarHabitaciones(habitaciones);
+  cerrarModalHab();
+  renderTodo();
+  mostrarToast(`Habitación ${numero} actualizada`);
+});
+
+// ---------- Inicio ----------
+renderCalendarioDow();
+renderTodo();
+  </script>
+</body>
+</html>
