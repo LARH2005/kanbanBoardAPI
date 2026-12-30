@@ -12,4 +12,7 @@ public interface IBoardRepository
     Task AddAsync(Board board, CancellationToken ct = default);
     Task SaveChangesAsync(CancellationToken ct = default);
     Task DeleteAsync(Board board, CancellationToken ct = default);
+        Task<Board?> GetOwnedWithColumnsAsync(Guid boardId, Guid ownerId, CancellationToken ct = default);
+    Task AddColumnAsync(BoardColumn column, CancellationToken ct = default);
+    Task DeleteColumnAsync(BoardColumn column, CancellationToken ct = default);
 }

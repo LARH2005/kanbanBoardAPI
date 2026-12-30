@@ -40,4 +40,21 @@ public class BoardRepository : IBoardRepository
         _db.Boards.Remove(board);
         await _db.SaveChangesAsync(ct);
     }
+
+    public Task<Board?> GetOwnedWithColumnsAsync(Guid boardId, Guid ownerId, CancellationToken ct = default) =>
+        _db.Boards
+        .Include(b => b.Columns)
+        .FirstOrDefaultAsync(b => b.Id == boardId && b.OwnerId == ownerId, ct);
+
+    public async Task AddColumnAsync(BoardColumn column, CancellationToken ct = default)
+    {
+        _db.BoardColumns.Add(column);
+        await _db.SaveChangesAsync(ct);
+    }
+
+    public async Task DeleteColumnAsync(BoardColumn column, CancellationToken ct = default)
+    {
+        _db.BoardColumns.Remove(column);
+        await _db.SaveChangesAsync(ct);
+    }
 }
