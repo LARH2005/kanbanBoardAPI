@@ -57,4 +57,16 @@ public class BoardRepository : IBoardRepository
         _db.BoardColumns.Remove(column);
         await _db.SaveChangesAsync(ct);
     }
+
+        public async Task AddCardAsync(Card card, CancellationToken ct = default)
+    {
+        _db.Cards.Add(card);
+        await _db.SaveChangesAsync(ct);
+    }
+
+    public async Task DeleteCardAsync(Card card, CancellationToken ct = default)
+    {
+        _db.Cards.Remove(card);
+        await _db.SaveChangesAsync(ct);
+    }
 }
